@@ -1,36 +1,111 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Building a Notes Application with AWS AppSync, AWS Amplify, DynamoDB, and Next.js
+## Introduction
+This project demonstrates the end-to-end development of a cloud‑backed web application using AWS AppSync, AWS Amplify, DynamoDB, and Next.js (App Router). The goal was to design, deploy, and integrate a GraphQL backend with a modern React-based frontend while following best practices for Amplify and serverless architectures.
+The application allows users to create and view notes. Data is stored in DynamoDB and synchronized in real time using Amplify DataStore, which abstracts direct GraphQL interactions with AppSync.
 
-## Getting Started
+## Project Objectives
+Set up an AWS Amplify backend from scratch
+Create a GraphQL API using AWS AppSync
+Model and persist data using DynamoDB
+Generate GraphQL and DataStore client code
+Integrate Amplify correctly with a Next.js App Router frontend
+Demonstrate create and read operations using Amplify DataStore
+Understand common pitfalls (SSR, client configuration, auth)
 
-First, run the development server:
+## Technology Stack
+### Frontend
+Next.js (App Router)
+React 18
+TypeScript
+### Backend / Cloud
+AWS Amplify CLI
+AWS AppSync (GraphQL API)
+Amazon DynamoDB
+AWS CloudFormation (via Amplify)
+### Libraries
+aws-amplify
+@aws-amplify/datastore
+@aws-amplify/ui-react
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## System Architecture
+Next.js Client (Browser)
+        ↓
+Amplify DataStore
+        ↓
+AWS AppSync (GraphQL)
+        ↓
+Amazon DynamoDB
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Key Design Choice:
+Amplify DataStore is used instead of direct API.graphql calls to enable offline support, automatic sync, and simplified data access.
+## Backend Implementation
+Amplify Initialization
+The project backend was initialized using amplify init
+This command:
+Created the amplify/ backend directory
+Connected the local project to an AWS account
+Prepared the project for cloud resource provisioning
+GraphQL API Creation
+A GraphQL API was added using:
+amplify add api
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Selected Options:
+Service: GraphQL
+Authorization: API Key (for learning/testing)
+Schema template: Single object with fields
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 5.3 GraphQL Schema
+The final schema used in the project:
+input AMPLIFY {
+  globalAuthRule: AuthRule = { allow: public } # FOR TESTING ONLY!
+}
 
-## Learn More
+type Note @model {
+  id: ID!
+  title: String!
+  content: String!
+}
 
-To learn more about Next.js, take a look at the following resources:
+Explanation:
+@model directive instructs Amplify to:
+Create a DynamoDB table
+Generate AppSync resolvers
+Enable DataStore synchronization
+Public access was enabled using an API key for development purposes only
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 5.4 Deployment
+Backend resources were deployed using:
+amplify push
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+This step provisioned:
+AWS AppSync GraphQL API
+DynamoDB table for Note
+Required IAM roles and resolvers
+Deployment completed successfully with all CloudFormation stacks in CREATE_COMPLETE state.
 
-## Deploy on Vercel
+## 5.5 Code Generation
+GraphQL Operations
+amplify codegen
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Generated:
+src/graphql/queries.ts
+src/graphql/mutations.ts
+src/graphql/subscriptions.ts
+src/API.ts
+DataStore Models
+amplify codegen models
+Generated:
+src/models/Note.ts
+src/models/index.ts
+These models are used directly by Amplify DataStore in the frontend.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 10. Future Improvements
+Replace API key authentication with Cognito
+Add update and delete operations
+Implement pagination and filtering
+Add form validation and UI styling
+Deploy frontend to AWS Amplify Hosting or Vercel
+
+## 11. Conclusion
+This project provides a practical, production‑aligned introduction to AWS AppSync and Amplify with a modern Next.js frontend. It highlights real-world concerns such as client/server boundaries, authentication tradeoffs, and cloud infrastructure automation.
+The resulting application is small in scope but architecturally complete, mirroring patterns used in real enterprise and startup environments.
